@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <link rel="icon" type="image/x-icon" href="crossword_icon.png">
+  <title>Super Mega Crossword Clues</title>
+
+
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <h3>Super Mega Crossword Clues</h3>
+      <hr>
+    </header>
+    <main>
+      <div id="clue" class="across">
+        <span id="clue-header">1 Across</span>
+        <hr>
+        <div id="clue-body">This is the clue</div>
+      </div>
+    </main>
+    <footer>
+      <div class="footer">
+        <input type="number" id="clue-number-input" placeholder="Clue Number" value="1" autocomplete="off" inputmode="numeric">
+        <button id="last-button"><span id="last-number"></span>&larr;</button>
+        <button id="next-button">&rarr;<span id="next-number"></span></button>
+      </div>
+      <div class="footer">
+        <button id="across-down-button" class="across">Across</button>
+      </div>
+    </footer>
+  </div>
+</body>
+<style>
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-size: large;
+    font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif
+  }
+
+  .across {
+    background-color: lightcoral;
+  }
+
+  .down {
+    background-color: lightblue;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .header,
+  .footer {
+    flex: 0 0 auto;
+  }
+
+  .header h3 {
+    margin: 5px;
+  }
+
+  main {
+    flex: 1 1 auto;
+    overflow: auto;
+    margin: 10% auto;
+    padding:10px;
+  }
+
+  hr {
+    margin: 10px 0px;
+    border-color: black;
+    background-color: black;
+    color: black;
+  }
+
+  #clue {
+    padding: 15px;
+  }
+
+  #clue-header {
+    opacity: .65;
+    font-size: medium;
+  }
+
+  #clue-body {
+    font-weight: bold;
+  }
+
+
+  .footer {
+    display: flex;
+    align-items: center;
+    font: inherit;
+  }
+
+  footer {
+    margin: 5px;
+  }
+
+  #clue-number-input {
+    flex: 1;
+    height: 50px;
+    padding-left: 10px;
+  }
+
+  #clue-number-input::selection {
+    background-color: #dff2ff;
+  }
+
+  #across-down-button {
+    flex: 1;
+    height: 50px;
+    margin: 2px;
+    font: inherit;
+  }
+
+  #next-button,
+  #last-button {
+    width: 56px;
+    height: 56px;
+  }
+
+  #next-number, #last-number {
+    font-size: 8pt;
+  }
+
+  #clue-number-input,
+  #next-button,
+  #last-button {
+    margin: 2px;
+    font: inherit;
+  }
+
+  /* Chrome, Safari, Edge, Opera */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+</style>
+
+<script>
+  let clueNumberInput = document.getElementById("clue-number-input");
+  clueNumberInput.setAttribute('autocomplete', 'off');
+  clueNumberInput.setAttribute('inputmode', 'none'); // As a backup for Android-specific keyboards
+
+  let acrossDownButton = document.getElementById("across-down-button");
+  let nextButton = document.getElementById("next-button");
+  let nextNumber = document.getElementById("next-number");
+  let lastButton = document.getElementById("last-button");
+  let lastNumber = document.getElementById("last-number");
+  let clueHeaderOutput = document.getElementById("clue-header");
+  let clueBodyOutput = document.getElementById("clue-body");
+  let clueOutput = document.getElementById("clue");
+  let timeout;
+
+  acrossClues = {
+    '1': 'Kit for an insect enthusiast',
+    '8': 'X’s, in old Greece',
+    '12': 'Photographer Diane',
+    '17': 'Not too bright',
+    '23': 'Soccer phenom Lionel',
+    '28': '“Scarborough Fair” herb',
+    '33': 'Asian gambling mecca',
+    '38': 'Ease, as guilt',
+    '45': 'Fancy affairs',
+    '46': 'Bug repellent ingredient',
+    '47': '“The Father of Science Fiction”',
+    '48': 'Party boisterously',
+    '50': 'Fourth-wall-breaking phrase in a Victorian novel',
+    '52': 'Something wrapped in a napkin',
+    '53': 'Made changes to',
+    '54': 'Carnival drawing',
+    '56': 'Hard to argue with, say',
+    '57': 'Louvre locale',
+    '58': 'Dance class performance',
+    '59': 'Hearty and healthy',
+    '60': 'Instruction, part 1',
+    '63': 'Tabula ____',
+    '64': 'Online greeting',
+    '66': '“The Kiss” painter',
+    '67': 'Grub',
+    '69': 'Nobelist Morrison',
+    '70': 'Bumbling',
+    '72': 'Accessory at a pageant',
+    '73': 'Zion National Park’s state',
+    '74': 'Video game franchise featuring carjacking, in brief',
+    '75': '“Illmatic” rapper',
+    '76': 'Suffix with differ or defer',
+    '77': '“You won”',
+    '78': 'Frog-kissing Disney princess',
+    '79': 'End of the dinos?',
+    '80': 'Grocery store lineup',
+    '81': 'Goal',
+    '83': 'Galactic',
+    '85': 'Heavy-duty cleaning tool',
+    '87': 'Major U.S. supermarket chain',
+    '89': 'TikTok or YouTube celebrity, say',
+    '92': 'Sirius, informally',
+    '96': 'Big name in plastic wrap',
+    '97': 'QB stat: Abbr.',
+    '98': '“H-E-L-P!”',
+    '99': 'Potter’s material',
+    '100': 'Heats with spices, as wine',
+    '101': '“Gotcha, now it’s clear!”',
+    '102': 'Grim',
+    '103': 'Unfortunate result of swiping right, perhaps',
+    '107': 'Grandson of 34-Down',
+    '108': 'Understood, as a joke',
+    '110': 'Templeton or Remy, notably',
+    '111': 'Genre for Ma Rainey',
+    '113': 'Temper',
+    '115': 'Turnstile hoppers, e.g.',
+    '117': 'Hockey feint',
+    '118': 'Golfer’s “Heads up!”',
+    '119': 'Prof’s graders',
+    '120': 'In the past',
+    '121': 'Spiced rice dish',
+    '123': 'Farmer’s market fare',
+    '126': 'Energy-efficient bulbs,in brief',
+    '127': '“Star Wars” race that includes Jabba',
+    '128': 'Laundry soap brand',
+    '129': 'Ones calling “Action!”',
+    '132': 'Comical bull-riding figure',
+    '135': 'Fishing device',
+    '136': 'Beethoven composition discovered 40 years after his death',
+    '138': 'Comic strip segment',
+    '139': 'Ave. crossers',
+    '140': '“Aww, how sweet!”',
+    '142': '0%',
+    '143': 'Burn a bit',
+    '144': 'Rattling instruments',
+    '145': 'PDF alternative',
+    '147': 'Noted family of German composers',
+    '149': 'Rock ‘n’ roll pioneer ____ Domino',
+    '150': 'The act of putting in again',
+    '153': '____ Blanc',
+    '154': 'Fictional sailor from Baghdad',
+    '156': 'One end of a hammer',
+    '157': 'Yale students, informally',
+    '158': 'Jean-____ Picard',
+    '160': 'Iraqi city on the Tigris',
+    '162': 'Drool catchers',
+    '163': 'Jingle, e.g.',
+    '164': 'Gradually cease to exist',
+    '166': 'Oscar winner Helen',
+    '168': '“That’s too bad!”',
+    '170': 'Office address abbr.',
+    '171': '12th of 12: Abbr.',
+    '173': '“____ qué no?”',
+    '175': 'The “3” in 3 x 4 = 12',
+    '177': '“Hand that over!”',
+    '179': 'Novice gamer',
+    '181': 'Outward appearance',
+    '182': 'Low-pH hair product',
+    '184': 'Bold guy, in British slang',
+    '187': 'Tyrant',
+    '189': 'Tide to Go, e.g.',
+    '191': 'Danish cheese',
+    '193': 'Minor cosmetic surgeries',
+    '196': 'Haul',
+    '197': 'Like hairbands, but not hair metal bands',
+    '199': 'More than just avoid',
+    '200': 'Opinion pieces',
+    '201': 'Egyptian president Anwar',
+    '202': 'Hand sanitizer alternative',
+    '203': 'Big name in electronics',
+    '205': 'Ilk',
+    '206': 'Wad in a tip jar',
+    '207': '“____ Unchained” (Tarantino film)',
+    '210': 'Sun. follower',
+    '211': 'Old luxury line of Bentleys',
+    '213': '“And … cut!”',
+    '214': 'Fare for Little Miss Muffet',
+    '215': 'Steak sauce option',
+    '216': 'Guzzles, as liquor',
+    '218': 'Enthusiastic',
+    '219': 'Upbeat musical subgenre',
+    '220': 'Instruction, part 2',
+    '223': 'Light wood',
+    '224': 'Hot rod driver',
+    '226': 'Jon of “Mad Men”',
+    '227': 'Midmonth time',
+    '228': 'Target of a facial scrub',
+    '229': 'Summer on the Seine',
+    '230': 'Actor Carell of “The Office”',
+    '231': 'Upsilon preceder',
+    '232': 'Hardened wax blobs',
+    '233': 'Jazz trumpeter Al',
+    '234': 'Choppy, as water',
+    '236': 'Some bottled waters',
+    '238': 'To an excessive degree',
+    '241': 'Goofy smile',
+    '242': 'Sup',
+    '244': '“Cold,” in a seeking game',
+    '246': '____-Magnon (early human)',
+    '247': 'Institute with two-year degrees, informally',
+    '248': 'Grind, as teeth',
+    '249': 'Malicious muckrakers',
+    '251': 'Wolverine, for one',
+    '252': 'Like 3, 5 or 7 (but not 9)',
+    '253': 'Desirable traveling option',
+    '258': 'Concierge : Ritz-Carlton :: ____ : Super 8',
+    '260': 'Small lingerie purchase',
+    '261': 'Dutch artist Jan van der ____',
+    '262': 'Shelley piece',
+    '263': 'Guzmán of “Wednesday”',
+    '264': 'Thwarted',
+    '265': 'Actress Ortiz',
+    '266': 'Songs for one',
+    '267': '“Gloomy” fellow',
+    '268': 'Onetime Chevy subdivision',
+    '269': 'Some flannel patterns',
+    '270': 'Top option',
+    '271': 'Features of un garçon français?',
+    '273': 'Ancient honey drink',
+    '274': 'Auctioneer’s cry',
+    '275': 'Accessory for a bride',
+    '277': 'Flatfish of the Baltic Sea',
+    '279': 'Tools used on a board',
+    '281': 'Poker buy-in',
+    '282': 'Something to take in court',
+    '283': 'Forbid',
+    '284': 'Condé ____',
+    '285': 'Mast attachment',
+    '286': 'Guatemala greeting',
+    '287': 'Small recipe amt.',
+    '290': 'Lit up',
+    '292': 'Super-clever',
+    '295': '“So shameful …”',
+    '297': 'Feeling overwhelmed with love, informally',
+    '299': 'Fictional African nation of Marvel Comics',
+    '301': 'Recurring “S.N.L.” role for Will Forte',
+    '303': 'Brewery owned by Anheuser-Busch InBev',
+    '305': 'Blackthorn liquor',
+    '306': 'Missives for the masses',
+    '308': 'Where to find File, Edit and Help',
+    '310': 'To pull: Fr.',
+    '311': '“Space Oddity” singer',
+    '312': 'Comedian Bargatze',
+    '313': 'Left a 0% tip',
+    '315': 'Entrapped',
+    '317': 'Word with nay or sooth',
+    '318': 'Zapped with a beam of light',
+    '320': '1957 hit single for the Bobbettes',
+    '322': 'Hors ____ (small bite)',
+    '324': 'Seers',
+    '326': 'Sexologist Shere',
+    '327': 'Some Deco pieces',
+    '329': 'Still in bed',
+    '331': 'Piranha/grizzly hybrid on “SpongeBob SquarePants”',
+    '333': 'Smithsonian attraction since 1889',
+    '336': '“Simple …”',
+    '338': 'Field and Ride',
+    '339': '“My mission is complete!”',
+    '341': 'Factory supervisor',
+    '343': 'Commercial interruptions',
+    '344': '____ method',
+    '345': '“Three Sisters” playwright',
+    '348': 'Popular college fraternity, for short',
+    '349': 'According to',
+    '350': 'Meat popular in Hawaii',
+    '351': 'Leftover apple part',
+    '352': 'Supportive undergarments',
+    '354': 'Chicago trains',
+    '355': 'One-off',
+    '356': 'Ceremonial Maori dance',
+    '358': 'Truth, archaically',
+    '359': 'D.C. airport, familiarly',
+    '361': '“Qué ____?”',
+    '362': 'Covered, as feet',
+    '363': 'Garden wiggler',
+    '364': 'Like some movements of the hands and arms',
+    '366': 'They’re waved at Pride parades',
+    '367': 'Prevents',
+    '369': '16 in a lb.',
+    '370': 'Scout’s brother of literature',
+    '371': 'Super-dry',
+    '373': 'Cal. pages',
+    '374': 'Truly committed',
+    '377': 'Jewish circle dance',
+    '378': '[I’m mad!]',
+    '379': 'One of four in the Final Four',
+    '380': 'Word before paw or pole',
+    '381': 'It’s of no importance',
+    '383': 'Paragons of good behavior',
+    '386': 'Princess’s accessory',
+    '387': 'Comic Carvey',
+    '388': 'Classic ballpark snack',
+    '391': 'Throng',
+    '392': 'Romeo’s final two words',
+    '393': 'Durable wood for cabinets',
+    '394': 'Big inits. in paperbacks',
+    '395': 'Use a needle',
+    '396': 'Bay Area sch.',
+    '397': 'Part of a pinky promise',
+    '399': 'Approval',
+    '400': 'Good, in Spanish',
+    '401': 'Guy in many Scandinavian jokes',
+    '402': 'Disney princess who lives underwater',
+    '404': 'Batting instructor Charley',
+    '406': 'Action movie job',
+    '410': 'Book before Esth.',
+    '411': 'Counterparts of subs',
+    '412': 'Harness strap',
+    '413': 'Some chemical suffixes',
+    '415': 'Scoops of dirt, say',
+    '417': 'Word after G or R',
+    '419': 'Instruction, part 3',
+    '422': 'Ushers',
+    '424': 'Listened to music on one’s phone, maybe',
+    '425': 'Piece of plastic with a built-in microprocessor',
+    '427': 'Diatribe',
+    '428': '____ nothing',
+    '429': 'Laura of “E.R.”',
+    '430': 'Czech beer',
+    '431': 'Press start?',
+    '432': 'Like day-old bread vis-à-vis freshly-baked bread',
+    '433': 'One breaking ground',
+    '434': 'Calif.-to-Fla. rte.',
+    '435': 'Stick in a toy box',
+    '436': 'Deodorized areas, informally',
+    '437': 'Like Sanskrit or Urdu',
+    '438': '“When You Wish Upon ____”',
+    '439': 'Ferber with a Pulitzer',
+    '440': 'Causes to love',
+    '442': 'Nickname for a rebel',
+    '443': 'Composer’s faculty',
+    '446': '“The ____ of the Day” (Ishiguro novel)',
+    '448': 'Had seconds and thirds and fourths',
+    '450': '“Burnt” shade of brown',
+    '452': 'Say “I would never!,” say',
+    '453': 'Pan with indentations',
+    '456': '“S.W.A.T.” org.',
+    '457': 'Italian sweetheart',
+    '459': '“… that’s not meant as an insult”',
+    '461': 'Enthusiastic cry at a drag show',
+    '463': 'Blu-ray alternative',
+    '465': 'Big name in electronics',
+    '466': 'Military mail abbr.',
+    '467': 'Bert of “The Wizard of Oz”',
+    '468': 'Every. Single. Time.',
+    '470': 'Boris of Russian politics',
+    '472': 'Rapper Kendrick',
+    '473': 'Baa-a-a-d girls?',
+    '474': 'Removes a face covering',
+    '476': 'Wall St. whiz',
+    '478': 'Gambling venues, in brief',
+    '481': 'Word that precedes “top” and rhymes with it',
+    '483': 'Roughly 80% of Indians',
+    '485': 'Actor Neeson',
+    '487': 'Symbols of immortality in ancient Egypt',
+    '489': 'Rescue mission, in brief',
+    '490': 'Common bedtime',
+    '491': 'Feeling glum',
+    '493': 'Atkins or Paleo',
+    '495': 'Bugs found in dust',
+    '497': '“____ la vie!”',
+    '498': 'Acknowledge flirtatiously',
+    '500': '“Also …”',
+    '501': 'Provide relief (for)',
+    '502': 'Some rescued animals',
+    '504': 'Birth control option, for short',
+    '506': 'First U.S. coin to feature a president',
+    '508': '“No surprise there!”',
+    '511': 'Sorghum variety',
+    '513': '“Save” command on a PC',
+    '514': '____-a-brac',
+    '515': 'Creatures whose males give birth',
+    '518': 'Bit of daredevilry',
+    '519': 'Itty-bitty',
+    '520': 'Darkroom item, in brief',
+    '521': 'De-squeaks, say',
+    '522': 'Dynasty after the Yuan',
+    '523': '1976 gangster musical whose oldest cast member was 16',
+    '525': '’80s music portmanteau',
+    '527': '“____ Mio”',
+    '528': '73-76%, typically',
+    '530': 'Flexible blackjack card',
+    '531': 'Self-defense spray',
+    '532': '“Agreed!”',
+    '534': 'Opposite of give',
+    '535': 'Novices',
+    '536': 'Mideast leaders',
+    '537': 'One billion: Prefix',
+    '538': 'Acapulco aunt',
+    '540': '“Great” mammal',
+    '541': 'Uncle created by 345-Across',
+    '543': 'Canceled, informally',
+    '545': '1998 Hulk Hogan action film, with “The”',
+    '548': 'What “mother” of “My very educated mother …” represents',
+    '550': 'Some fluffy, white toy dogs, familiarly',
+    '552': 'Most foolish',
+    '554': '____ Mahal',
+    '555': 'Smacks, as a fly',
+    '558': 'Folk knowledge',
+    '559': 'Actress Ana de ____ of “Knives Out”',
+    '560': 'German feline',
+    '561': 'Yours and mine',
+    '562': '“The Wonder Years” nickname',
+    '563': 'Dirt + water',
+    '564': 'Bird beak',
+    '565': 'Have a nap',
+    '567': 'Loudly opinionated',
+    '571': 'Prefix meaning “equal”',
+    '572': '“Breaking Bad” drug',
+    '573': 'Old Italian coins',
+    '574': 'F on a test, say',
+    '575': 'Just ____ bit',
+    '576': 'Instruction, part 4',
+    '581': 'Pro ____',
+    '582': 'Pal from the past',
+    '584': 'Piece at the start of a magazine, perhaps',
+    '587': 'Relating to one part of the government',
+    '590': 'Spinners and stress balls',
+    '591': 'Decade in which many baby boomers were born',
+    '593': 'Worship of false gods',
+    '594': 'Alternatives to physical gifts',
+    '595': 'H.S. course in which Dalí and Degas might be studied',
+    '596': 'Less warm',
+    '597': 'Novelist Hoag',
+    '598': '“Step on the gas!”',
+    '599': '“Coal Miner’s Daughter” singer Lynn',
+    '600': 'Untrustworthy sorts',
+    '601': 'Many a founding father, religiously',
+    '602': 'Actress Swinton',
+    '603': 'Medical tubes',
+    '604': '“____ the breaks!”',
+    '605': 'Bad people to be hung up on',
+    '606': 'Preacher’s preachings',
+  }
+
+  downClues = {
+    '1': 'Japanese beer brand',
+    '2': 'Director Christopher',
+    '3': 'Words on a spine',
+    '4': 'Exemption from consequences',
+    '5': '____ Lingus',
+    '6': 'Fishing device',
+    '7': 'Old PC platform',
+    '8': '’90s music holders',
+    '9': 'Toffee-and-chocolate candy',
+    '10': 'French suffix',
+    '11': 'Device used in treating nerve pain',
+    '12': 'Icon on a gaming scoreboard',
+    '13': '[Yuck!]',
+    '14': '“Dude”',
+    '15': 'Wicked',
+    '16': 'Taken care of',
+    '17': '“You going down ____?”',
+    '18': 'Classic ice cream desserts',
+    '19': 'Ion ___, onetime Romanian tennis star',
+    '20': 'App downloaders',
+    '21': 'Salty septet',
+    '22': 'U.F.O. pilots',
+    '23': 'Danger',
+    '24': 'Pens for puzzlers, perhaps',
+    '25': 'Buckwheat noodle',
+    '26': 'Note after fa',
+    '27': '“Wait, that was HOW many years ago?!”',
+    '28': 'QB’s success',
+    '29': 'Reaction to a sweet text message',
+    '30': 'Gridiron unit',
+    '31': 'CT scan alternative',
+    '32': 'Writer Caldwell and political figure Bowles',
+    '33': 'Aquatic',
+    '34': 'Couple who fell in love at first site?',
+    '35': 'Fifth of a nickel',
+    '36': 'Path for a pop fly',
+    '37': 'Words of caution',
+    '38': 'The Northern Lights',
+    '39': 'Hearty soup',
+    '40': 'Short time, for short',
+    '41': 'Dancer’s attire',
+    '42': 'Famed fur trader',
+    '43': '“Fee-fi-fo-fum” chanter',
+    '44': '____ Bell, Brontë pseudonym',
+    '49': '“High Fidelity” author Nick',
+    '51': 'D sharp equivalents',
+    '55': 'Board game also called Settlers',
+    '61': 'Food pantry item',
+    '62': 'Spaces, as between teeth',
+    '65': 'Groups of companies',
+    '68': 'Color',
+    '71': 'Small songbird',
+    '76': 'Panache',
+    '77': 'Spots in the Caribbean',
+    '78': 'Indoor play area',
+    '79': 'Protect from bugs, as a porch',
+    '80': 'Data encryption programs',
+    '82': 'Utterly enchanting',
+    '84': 'Territory beside Siberia on a Risk board',
+    '85': '“Life is unpredictable”',
+    '86': 'Columnist Marilyn ____ Savant',
+    '87': 'Pub offerings',
+    '88': 'Bird in “The Twelve Days of Christmas”',
+    '89': 'Mating game',
+    '90': 'Polynesian carving',
+    '91': 'Reset to zero, as a scale',
+    '92': '“Heavens!”',
+    '93': 'Accurate, as a soccer shot',
+    '94': '“Didn’t need him anyway!”',
+    '95': 'Arrives curbside',
+    '97': 'More than most',
+    '99': 'Give up, as territory',
+    '101': 'Once more: Abbr.',
+    '104': 'With the understanding of personal risk',
+    '105': 'Bull’s-eyes, e.g.',
+    '106': 'Ancient Jewish mystics',
+    '109': '“The ____ of Pooh”',
+    '111': 'Much kitsch',
+    '112': 'Frat. counterpart',
+    '114': 'Not as much',
+    '115': '“Y’know, it’s odd …”',
+    '116': 'Turning one’s back on',
+    '117': 'Set of beliefs',
+    '118': 'Baleen whales that can grow up to 85 feet long',
+    '121': 'Initialism for someone who’s not white',
+    '122': 'Email subj. letters',
+    '124': 'Metal that gives its name to a shade of blue',
+    '125': 'Rebellious sort',
+    '127': 'Half of Hispaniola',
+    '129': 'Gamer’s navigation aids',
+    '130': 'Wear',
+    '131': 'Bit of advice from a pro',
+    '133': 'Canvas holders',
+    '134': 'Some R.S.V.P.s',
+    '137': 'MyChart posting',
+    '138': 'Fizzle (out)',
+    '139': 'Flower so named for its resemblance to the skull of a bull',
+    '141': 'Munching syllable',
+    '146': 'They’re toured by prospective students',
+    '148': 'Certain refrigerator compartments',
+    '150': 'Stud on a pair of jeans',
+    '151': 'Terza ____ (Italian verse form)',
+    '152': 'Portuguese refusal',
+    '154': 'Faxed, perhaps',
+    '155': 'Pops',
+    '159': 'Fish in fish sticks',
+    '161': 'Subatomic particle',
+    '162': 'Partner of pieces',
+    '163': 'Self-important sorts',
+    '165': 'Over there',
+    '167': 'Visibly embarrassed',
+    '169 ': '“Dragnet” detective, in brief',
+    '172': 'Things to feed the kitty',
+    '174': 'Leftover',
+    '176': 'Ore deposit',
+    '177': 'Folksy intensifying superlative',
+    '178': 'Put on cassette',
+    '180': 'Asphalt ingredient',
+    '182': 'Nailed, as a test',
+    '183': 'What’s taken out for college, often',
+    '184': 'Notes to the staff',
+    '185': 'Up in the air',
+    '186': 'The “D” of CD',
+    '188': 'Poet Silverstein',
+    '190': 'Tarnishes',
+    '192': 'Seeds are placed in it',
+    '194': 'Pint-size baby that might butt heads with its siblings?',
+    '195': 'Either male or female',
+    '198': 'Gaelic speaker',
+    '200': 'Brand of cleaning sponges',
+    '202': 'Modernly spelled “Wow!”',
+    '204': '“You betcha”',
+    '207': 'Laura of “Big Little Lies”',
+    '208': 'The crucial hour, informally',
+    '209': 'Unwrapped, as presents',
+    '212': 'Validates again',
+    '213': 'Maze word',
+    '214': 'Podcaster Adam',
+    '215': 'Annoyed cry',
+    '216': 'Looping in on an email',
+    '217': 'Union attorney’s specialty',
+    '218': 'Uses an abacus, say',
+    '219': '“High” time',
+    '221': 'Fashion designer Conner with a viral “Protect the Dolls” shirt',
+    '222': 'Geek Squad workers',
+    '223': 'Muscle used in curls, informally',
+    '224': 'Twilight',
+    '225': '____-garde',
+    '227': 'Abbr. on an office note',
+    '228': 'Anti-smoking ads, e.g., for short',
+    '233': 'Shack',
+    '235': 'Rowboat propellers',
+    '237': 'Bit of luging equipment',
+    '239': 'Multivolume ref. works',
+    '240': 'Amongst',
+    '241': 'The one for this Super Mega crossword is 51 squares by 49 squares',
+    '243': 'Honk',
+    '245': 'Highly thorough',
+    '247': 'Bong ____, director of “Parasite”',
+    '248': 'Disco party spinner',
+    '249': 'Like a 248-Down',
+    '250': 'Lo ____ (noodle dish)',
+    '252': 'On top of the world?',
+    '253': 'Military vessel',
+    '254': 'Rare blood type',
+    '255': 'Super-close game',
+    '256': 'Arithmetic symbol',
+    '257': 'Proverbial setting for a dirty mind',
+    '258': 'Cry from a hungry cat',
+    '259': 'Phone line?',
+    '260': '“OK, you can stop”',
+    '263': '“Star Wars” princess',
+    '264': 'Big name in instant coffee',
+    '268': 'Counter example?',
+    '270': 'Begins to wake',
+    '271': 'Defamed',
+    '272': 'Exam for a future atty.',
+    '273': 'Last-minute frenzied activity',
+    '274': 'Lead-in to -path',
+    '276': 'Lounged',
+    '278': '“Swan Lake,” e.g.',
+    '279': '____ of Seville, famed seventh-century theologian',
+    '280': 'Drinks daintily',
+    '282': 'Asparagus unit',
+    '283': '“Severance” director Stiller',
+    '285': 'Star-bellied Seuss creature',
+    '286': 'Hem’s partner',
+    '287': 'Kids’ sporting event',
+    '288': 'Spot',
+    '289': 'Journalist’s identification',
+    '291': '“____ With Marc Maron” (podcast)',
+    '293': 'Pulling up to stand as a 1-year-old, e.g.',
+    '294': 'Pod cast?',
+    '296': 'Analogue version of Google Maps',
+    '297': 'Newspapers, TV, the internet, etc.',
+    '298': 'Youse guys, down South',
+    '300': 'Drives away, archaically',
+    '301': 'Sitcom title role for Brandy',
+    '302': 'Detach from a bike pedal, say',
+    '304': 'Genre for Olivia Rodrigo',
+    '307': 'Russian refusal',
+    '308': 'Distance in Canada',
+    '309': 'Yasmina ____, Tony-winning playwright',
+    '311': 'Steam train workers',
+    '314': 'Anticipate with fear',
+    '316': 'Lotteries, e.g.',
+    '319': 'Collections of ribs',
+    '321': 'Ages and ages',
+    '323': 'Avoided a collision, maybe',
+    '325': '____ in “apple”',
+    '328': '“Tiny” Dickens boy',
+    '330': 'Scores to shoot for',
+    '332': 'Actors Harris and Asner',
+    '334': 'Ethereal',
+    '335': 'Peter of “Lawrence of Arabia”',
+    '337': 'Wellness center offering',
+    '340': 'Actor ____ Jackson Jr.',
+    '341': 'Roman marketplaces',
+    '342': 'Real chatterbox',
+    '344': 'Mattress supports',
+    '346': 'Seep',
+    '347': 'Diverse: Prefix',
+    '351': 'Increasingly endangered ecosystem',
+    '353': 'Took to court',
+    '355': 'Like some eyelashes and butterflies',
+    '357': 'One who’s made it',
+    '360': 'Small complaints',
+    '362': 'Feudal worker',
+    '363': 'Refuses to',
+    '364': 'Nana',
+    '365': '____ Nui (Easter Island)',
+    '366': 'No longer lost',
+    '367': 'Actor ____ Cole of“Black-ish”',
+    '368': 'Agreed (with)',
+    '370': 'Wild card',
+    '372': 'Tagline of a Bruce Willis action sequel',
+    '374': 'Discontinued Apple music app',
+    '375': 'At the top of Santa’s list, say',
+    '376': 'Evidence taken from a police car',
+    '377': 'Bowlers and berets',
+    '378': 'Enter the doorway',
+    '380': 'Golfer Sam',
+    '381': 'G.I. rations: Abbr.',
+    '382': 'End of a French film',
+    '383': 'Women in “The Twelve Days of Christmas”',
+    '384': 'Daydreamer’s locale',
+    '385': 'Two, in German',
+    '387': 'Gets darker',
+    '388': 'Technology involved in contactless credit cards, for short',
+    '389': 'Like some muscle spasms',
+    '390': '“Like I said I would do …”',
+    '391': '“Status” for films with dedicated fans',
+    '393': 'Word above a cafe counter',
+    '397': 'Tolkien trilogy inits.',
+    '398': 'Sushi items with unagi',
+    '400': 'Hot dog holders',
+    '401': 'Certain exchange of assets',
+    '402': 'She played Skyler White on “Breaking Bad”',
+    '403': 'Accessories for working from the couch',
+    '405': '____ Reader',
+    '407': 'Anguage-lay of 543-Across',
+    '408': 'Woman in “I Shot the Sheriff”?',
+    '409': 'Statistics method for finding significance',
+    '411': '“Austin Powers” antagonist',
+    '414': 'Motor oil brand',
+    '416': 'Like some easily dissolving vitamins',
+    '418': 'Others, in Latin',
+    '419': 'Spots to look for hidden treasures',
+    '420': '____-Dixie (grocery chain)',
+    '421': 'Rip apart',
+    '423': '“Frozen” snowman',
+    '424': 'Apt anagram of RHINO – I',
+    '425': 'Majoring in, perhaps',
+    '426': 'Ensuing consequence',
+    '428': 'Close, in poetry',
+    '429': 'Road trip game with a “little eye”',
+    '433': 'Cafeteria headwear',
+    '434': 'Putting on a skewer',
+    '436': 'Business whose products would be hard to shoplift',
+    '437': 'Terse affirmative',
+    '438': 'Remote batteries, often',
+    '439': 'One, in German',
+    '441': 'Make hard to read, in a way',
+    '443': 'Philosopher’s quandary',
+    '444': 'Rarer than rare',
+    '445': 'Low, sandy island',
+    '447': 'Blue dye source',
+    '448': 'Some Madison Ave. workers',
+    '449': 'Puts into office',
+    '450': 'Nobel-winning poet Heaney',
+    '451': 'Actress Gardner',
+    '453': 'Compact Apple computer',
+    '454': 'Revolts',
+    '455': '“I’ll pass”',
+    '458': 'Jewish honorific',
+    '460': 'Fertile area',
+    '462': 'Kingdom',
+    '464': 'Former N.I.H. physician with a Presidential Medal of Freedom',
+    '468': 'Make robotic, in a way',
+    '469': 'Bag, in product names',
+    '471': 'Gooey diner orders',
+    '473': 'Conversation pieces, say',
+    '475': 'Toothy tool',
+    '477': 'Stand on deck',
+    '479': 'Act cordially',
+    '480': 'Done up, as hair',
+    '482': 'Place to pray',
+    '484': 'U.S. mil. award',
+    '486': 'Caribbean dish of fried plantains',
+    '488': 'Faces',
+    '489': 'Make amends?',
+    '490': 'Afternoon bite for a Brit',
+    '492': 'Foster care org.',
+    '494': 'Childhood vaccine combo, for short',
+    '496': 'Bar seating',
+    '498': 'Cousin of a sommelier',
+    '499': 'Pull at',
+    '502': 'Sansa’s sister on “Game of Thrones”',
+    '503': 'Fair-hiring inits.',
+    '505': 'Evening coffee option',
+    '507': '“When u getting here?”',
+    '509': 'Trivia night assistance',
+    '510': 'Candy partner of Ike',
+    '512': 'Blog feed letters',
+    '513': '“I Fall to Pieces” singer Patsy',
+    '514': 'Beseeches',
+    '516': 'World Cup cry',
+    '517': 'No longer in drafts',
+    '523': 'Went around',
+    '524': 'Awed by',
+    '525': 'White wine cocktails',
+    '526': 'Wrestler Flair',
+    '529': '“Go” and “do,” e.g.',
+    '531': 'Whom “Ground Control” communicates with in a 1973 hit',
+    '533': 'Manicurist’s target',
+    '534': 'Chapel Hill athlete',
+    '535': 'Gluten-free soy sauce',
+    '537': 'Soccer star Bale',
+    '539': 'Lamenting words',
+    '541': 'Parking assistant',
+    '542': 'Absence of disease-producing germs',
+    '544': 'Sat ____ (GPS system)',
+    '546': 'French word for “word”',
+    '547': 'Fact-checkers check for them',
+    '548': 'Most pasty',
+    '549': 'La ____, Mayan archaeological site',
+    '550': 'Unlikely to be dissuaded from',
+    '551': 'Clothes picked for the day',
+    '552': 'Casual eateries',
+    '553': 'Airport org. since 2001',
+    '555': 'Go bad',
+    '556': 'Guy who’s found in kids’ books',
+    '557': 'Passion',
+    '560': 'McKinnon and Middleton',
+    '562': 'Kunta ____ of “Roots”',
+    '564': 'Adorn with jewels',
+    '566': 'Spats',
+    '568': 'Capital on the Nile',
+    '569': 'Had a home-cooked meal',
+    '570': 'Sticks around',
+    '572': 'Has to',
+    '573': 'Dua ____, “Levitating” singer',
+    '574': 'Points of convergence',
+    '575': '“Come on, be ____!”',
+    '576': 'Just in case',
+    '577': 'Writers Robert and Nellie',
+    '578': 'Singer Brickell',
+    '579': 'Gently persuade',
+    '580': 'Make angry, with “up”',
+    '583': 'Toke',
+    '585': '511, in old Rome',
+    '586': 'Opposite of SSW',
+    '588': 'Labor assistance option, informally',
+    '589': 'Start to spell?',
+    '592': 'Word on a present',
+  }
+
+  document.onfocus = function () {
+    clueNumberInput.select();
+  }
+
+  clueNumberInput.oninput = function (ev) {
+    if (timeout) {
+      clearTimeout(timeout);
+    }
+    timeout = setTimeout(() => { clueNumberInput.select() }, 2000);
+    update();
+  }
+
+  clueNumberInput.onclick = function () {
+    clueNumberInput.select();
+  }
+
+  nextButton.onclick = function () {
+    clueNumberInput.value = getNextKey();
+    update();
+    clueNumberInput.select();
+  }
+
+  lastButton.onclick = function () {
+    clueNumberInput.value = getLastKey();
+    update();
+    clueNumberInput.select();
+  }
+
+  function getClueTable() {
+    let direction = acrossDownButton.innerText;
+    return direction == "Across" ? acrossClues : downClues;
+  }
+
+
+  function getNextKey() {
+    const keys = Object.keys(getClueTable());
+    const currentIndex = keys.indexOf(clueNumberInput.value);
+
+    if (currentIndex >= keys.length - 1) {
+      return null;
+    }
+
+    return keys[currentIndex + 1].toString();
+  }
+
+  function getLastKey() {
+    const keys = Object.keys(getClueTable());
+    const currentIndex = keys.indexOf(clueNumberInput.value);
+
+    if (currentIndex <= 0) {
+      return null;
+    }
+
+    return keys[currentIndex - 1].toString();
+  }
+
+
+  function update() {
+    let clueNumber = clueNumberInput.value;
+    let direction = acrossDownButton.innerText;
+    let clue = getClueTable()[clueNumber]
+
+    let next = getNextKey()
+    if (next) {
+      nextButton.disabled = false;
+      nextNumber.innerText = next
+    } else {
+      nextButton.disabled = true;
+      nextNumber.innerText = ""
+    }
+
+    let last = getLastKey()
+    if (last) {
+      lastButton.disabled = false;
+      lastNumber.innerText = last
+    } else {
+      lastButton.disabled = true;
+      lastNumber.innerText = ""
+    }
+
+    clueHeaderOutput.innerText = `${clueNumber} ${direction}`;
+    clueBodyOutput.innerText = clue ? clue : `Not a clue`;
+    clueNumberInput.focus();
+  }
+  update()
+  clueNumberInput.select();
+
+  acrossDownButton.onclick = function () {
+    if (acrossDownButton.innerText == "Across") {
+      acrossDownButton.innerText = "Down"
+      clueOutput.classList.replace("across", "down")
+      acrossDownButton.classList.replace("across", "down")
+    } else {
+      acrossDownButton.innerText = "Across"
+      clueOutput.classList.replace("down", "across")
+      acrossDownButton.classList.replace("down", "across")
+    }
+    update();
+  }
+</script>
+
+</html>
